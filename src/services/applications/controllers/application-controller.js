@@ -32,7 +32,7 @@ const applicationController = {
 
       return sendResponse(res, {
         message: "Applications berhasil didapatkan",
-        data: applications,
+        data: { applications },
       });
     } catch (err) {
       return next(err);
@@ -61,7 +61,7 @@ const applicationController = {
 
       return sendResponse(res, {
         message: "Applications berhasil didapatkan",
-        data: applications,
+        data: { applications },
       });
     } catch (err) {
       return next(err);
@@ -76,7 +76,7 @@ const applicationController = {
 
       return sendResponse(res, {
         message: "Applications berhasil didapatkan",
-        data: applications,
+        data: { applications },
       });
     } catch (err) {
       return next(err);

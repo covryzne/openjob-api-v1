@@ -62,7 +62,7 @@ const bookmarkController = {
 
       return sendResponse(res, {
         message: "Bookmarks berhasil didapatkan",
-        data: bookmarks,
+        data: { bookmarks },
       });
     } catch (err) {
       return next(err);

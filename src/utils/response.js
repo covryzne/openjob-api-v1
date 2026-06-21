@@ -7,4 +7,11 @@ const sendResponse = (
   return res.status(code).json(payload);
 };
 
-export { sendResponse };
+const sendError = (res, { code = 400, message = "" }) => {
+  return res.status(code).json({
+    status: "failed",
+    message,
+  });
+};
+
+export { sendResponse, sendError };

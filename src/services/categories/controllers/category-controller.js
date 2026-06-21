@@ -26,7 +26,7 @@ const categoryController = {
 
       return sendResponse(res, {
         message: "Categories berhasil didapatkan",
-        data: categories,
+        data: { categories },
       });
     } catch (err) {
       return next(err);

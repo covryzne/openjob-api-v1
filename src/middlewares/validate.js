@@ -5,7 +5,7 @@ const validate = (schema) => (req, res, next) => {
 
   if (error) {
     const message = error.details.map((d) => d.message).join(", ");
-    return next(new InvariantError(message));
+    return next(new InvariantError(message)); // lempar ke error.js
   }
 
   return next();

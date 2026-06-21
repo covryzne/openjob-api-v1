@@ -1,9 +1,17 @@
 import { ClientError } from "../exceptions/index.js";
 
 const errorMiddleware = (err, req, res, next) => {
+  // handle PostgreSQL invalid UUID format error
+  if (err.code === "22P02") {
+    return res.status(404).json({
+      status: "failed",
+      message: "Resource tidak ditemukan",
+    });
+  }
+
   if (err instanceof ClientError) {
     return res.status(err.statusCode).json({
-      status: "fail",
+      status: "failed",
       message: err.message,
     });
   }

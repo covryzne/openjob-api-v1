@@ -60,7 +60,7 @@ const jobController = {
 
       return sendResponse(res, {
         message: "Jobs berhasil didapatkan",
-        data: jobs,
+        data: { jobs },
       });
     } catch (err) {
       return next(err);
@@ -88,7 +88,7 @@ const jobController = {
 
       return sendResponse(res, {
         message: "Jobs berhasil didapatkan",
-        data: jobs,
+        data: { jobs }, // wrap!
       });
     } catch (err) {
       return next(err);
@@ -102,7 +102,7 @@ const jobController = {
 
       return sendResponse(res, {
         message: "Jobs berhasil didapatkan",
-        data: jobs,
+        data: { jobs }, // wrap!
       });
     } catch (err) {
       return next(err);

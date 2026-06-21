@@ -34,7 +34,7 @@ const companyController = {
 
       return sendResponse(res, {
         message: "Companies berhasil didapatkan",
-        data: companies,
+        data: { companies },
       });
     } catch (err) {
       return next(err);

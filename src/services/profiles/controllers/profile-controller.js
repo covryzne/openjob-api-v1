@@ -26,7 +26,7 @@ const profileController = {
 
       return sendResponse(res, {
         message: "Applications berhasil didapatkan",
-        data: applications,
+        data: { applications },
       });
     } catch (err) {
       return next(err);
@@ -41,7 +41,7 @@ const profileController = {
 
       return sendResponse(res, {
         message: "Bookmarks berhasil didapatkan",
-        data: bookmarks,
+        data: { bookmarks },
       });
     } catch (err) {
       return next(err);

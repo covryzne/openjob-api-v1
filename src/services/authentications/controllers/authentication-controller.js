@@ -31,7 +31,7 @@ const authenticationController = {
       await authenticationRepositories.saveRefreshToken(refreshToken);
 
       return sendResponse(res, {
-        code: 201,
+        code: 200,
         message: "Login berhasil",
         data: { accessToken, refreshToken },
       });

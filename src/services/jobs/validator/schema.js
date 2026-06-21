@@ -14,24 +14,22 @@ const createJobSchema = Joi.object({
   salary_min: Joi.number().integer().optional(),
   salary_max: Joi.number().integer().optional(),
   is_salary_visible: Joi.boolean().optional(),
-  status: Joi.string().valid("open", "closed").optional(),
+  status: Joi.string().valid("open", "close").optional(),
 });
 
 const updateJobSchema = Joi.object({
   company_id: Joi.string().uuid().optional(),
   category_id: Joi.string().uuid().optional(),
   title: Joi.string().max(255).optional(),
-  description: Joi.string().optional(),
-  job_type: Joi.string()
-    .valid("full-time", "part-time", "contract", "internship")
-    .optional(),
-  experience_level: Joi.string().valid("junior", "mid", "senior").optional(),
-  location_type: Joi.string().valid("remote", "onsite", "hybrid").optional(),
-  location_city: Joi.string().max(100).optional(),
-  salary_min: Joi.number().integer().optional(),
-  salary_max: Joi.number().integer().optional(),
+  description: Joi.string().allow("", null).optional(),
+  job_type: Joi.string().allow("", null).optional(),
+  experience_level: Joi.string().allow("", null).optional(),
+  location_type: Joi.string().allow("", null).optional(),
+  location_city: Joi.string().allow("", null).optional(),
+  salary_min: Joi.number().integer().allow(null).optional(),
+  salary_max: Joi.number().integer().allow(null).optional(),
   is_salary_visible: Joi.boolean().optional(),
-  status: Joi.string().valid("open", "closed").optional(),
-});
+  status: Joi.string().valid("open", "close").optional(),
+}).min(1);
 
 export { createJobSchema, updateJobSchema };

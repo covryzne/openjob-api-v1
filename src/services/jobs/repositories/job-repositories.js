@@ -93,34 +93,43 @@ const jobRepositories = {
   },
 
   getJobsByCompany: async (companyId) => {
+    // kalau bukan UUID valid, langsung return kosong
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(companyId)) return [];
+
     const result = await pool.query(
       `SELECT j.id, j.title, j.job_type, j.experience_level,
-              j.location_type, j.location_city, j.salary_min,
-              j.salary_max, j.is_salary_visible, j.status, j.created_at,
-              c.id as company_id, c.name as company_name,
-              cat.id as category_id, cat.name as category_name
-       FROM jobs j
-       LEFT JOIN companies c ON j.company_id = c.id
-       LEFT JOIN categories cat ON j.category_id = cat.id
-       WHERE j.company_id = $1
-       ORDER BY j.created_at DESC`,
+            j.location_type, j.location_city, j.salary_min,
+            j.salary_max, j.is_salary_visible, j.status, j.created_at,
+            c.id as company_id, c.name as company_name,
+            cat.id as category_id, cat.name as category_name
+     FROM jobs j
+     LEFT JOIN companies c ON j.company_id = c.id
+     LEFT JOIN categories cat ON j.category_id = cat.id
+     WHERE j.company_id = $1
+     ORDER BY j.created_at DESC`,
       [companyId],
     );
     return result.rows;
   },
 
   getJobsByCategory: async (categoryId) => {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(categoryId)) return [];
+
     const result = await pool.query(
       `SELECT j.id, j.title, j.job_type, j.experience_level,
-              j.location_type, j.location_city, j.salary_min,
-              j.salary_max, j.is_salary_visible, j.status, j.created_at,
-              c.id as company_id, c.name as company_name,
-              cat.id as category_id, cat.name as category_name
-       FROM jobs j
-       LEFT JOIN companies c ON j.company_id = c.id
-       LEFT JOIN categories cat ON j.category_id = cat.id
-       WHERE j.category_id = $1
-       ORDER BY j.created_at DESC`,
+            j.location_type, j.location_city, j.salary_min,
+            j.salary_max, j.is_salary_visible, j.status, j.created_at,
+            c.id as company_id, c.name as company_name,
+            cat.id as category_id, cat.name as category_name
+     FROM jobs j
+     LEFT JOIN companies c ON j.company_id = c.id
+     LEFT JOIN categories cat ON j.category_id = cat.id
+     WHERE j.category_id = $1
+     ORDER BY j.created_at DESC`,
       [categoryId],
     );
     return result.rows;
