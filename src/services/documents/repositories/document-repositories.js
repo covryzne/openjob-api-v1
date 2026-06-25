@@ -20,13 +20,11 @@ const documentRepositories = {
     return result.rows[0];
   },
 
-  getAllDocuments: async (userId) => {
+  getAllDocuments: async () => {
     const result = await pool.query(
       `SELECT id, filename, stored_filename, file_path, mime_type, size, created_at
-       FROM documents
-       WHERE user_id = $1
-       ORDER BY created_at DESC`,
-      [userId],
+     FROM documents
+     ORDER BY created_at DESC`,
     );
     return result.rows;
   },

@@ -79,6 +79,8 @@ const bookmarkController = {
         await bookmarkRepositories.getAllBookmarksByUser(userId);
       await cacheService.set(cacheKey, bookmarks);
 
+      res.setHeader('X-Data-Source', 'database');
+
       return sendResponse(res, {
         message: 'Bookmarks berhasil didapatkan',
         data: { bookmarks },

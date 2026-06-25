@@ -1,3 +1,4 @@
+import multer from 'multer';
 import { ClientError } from '../exceptions/index.js';
 
 const errorMiddleware = (err, req, res, next) => {

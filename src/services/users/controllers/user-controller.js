@@ -53,9 +53,9 @@ const userController = {
 
       // cache miss — ambil dari DB
       const user = await userRepositories.getUserById(id);
-
-      // simpan ke cache
       await cacheService.set(cacheKey, user);
+
+      res.setHeader('X-Data-Source', 'database');
 
       return sendResponse(res, {
         message: 'User berhasil ditemukan',

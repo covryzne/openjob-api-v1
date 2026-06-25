@@ -1,0 +1,14 @@
+{
+  "name": "openjob-consumer",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node consumer.js"
+  },
+  "dependencies": {
+    "amqplib": "^2.0.1",
+    "dotenv": "^17.4.2",
+    "nodemailer": "^9.0.1",
+    "pg": "^8.22.0"
+  }
+}

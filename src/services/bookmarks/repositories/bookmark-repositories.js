@@ -1,5 +1,5 @@
-import pool from "../../../db/pool.js";
-import { NotFoundError, InvariantError } from "../../../exceptions/index.js";
+import pool from '../../../db/pool.js';
+import { NotFoundError, InvariantError } from '../../../exceptions/index.js';
 
 const bookmarkRepositories = {
   createBookmark: async ({ id, userId, jobId }) => {
@@ -10,7 +10,7 @@ const bookmarkRepositories = {
     );
 
     if (existing.rows.length) {
-      throw new InvariantError("Job sudah ada di bookmark Anda");
+      throw new InvariantError('Job sudah ada di bookmark Anda');
     }
 
     const result = await pool.query(
@@ -38,7 +38,7 @@ const bookmarkRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Bookmark tidak ditemukan");
+      throw new NotFoundError('Bookmark tidak ditemukan');
     }
 
     return result.rows[0];
@@ -53,17 +53,27 @@ const bookmarkRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Bookmark tidak ditemukan");
+      throw new NotFoundError('Bookmark tidak ditemukan');
     }
   },
 
   getAllBookmarksByUser: async (userId) => {
     const result = await pool.query(
-      `SELECT b.id, b.created_at,
-              j.id as job_id, j.title as job_title,
-              j.job_type, j.location_type, j.location_city,
-              j.salary_min, j.salary_max, j.is_salary_visible,
-              c.id as company_id, c.name as company_name
+      `SELECT b.id, b.user_id, b.job_id, b.created_at,
+            j.title as job_title,
+            j.description as job_description,
+            j.job_type,
+            j.experience_level,
+            j.location_type,
+            j.location_city,
+            j.salary_min,
+            j.salary_max,
+            j.is_salary_visible,
+            j.status as job_status,
+            j.created_at as job_created_at,
+            c.id as company_id,
+            c.name as company_name,
+            c.location as company_location
        FROM bookmarks b
        LEFT JOIN jobs j ON b.job_id = j.id
        LEFT JOIN companies c ON j.company_id = c.id

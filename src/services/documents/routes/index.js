@@ -9,10 +9,10 @@ const router = Router();
 router.post(
   '/',
   authMiddleware,
-  upload.single('file'),
+  upload.single('document'),
   documentController.uploadDocument,
 );
-router.get('/', authMiddleware, documentController.getAllDocuments);
+router.get('/', documentController.getAllDocuments);
 router.get('/:id', documentController.getDocumentById);
 router.delete('/:id', authMiddleware, documentController.deleteDocument);
 

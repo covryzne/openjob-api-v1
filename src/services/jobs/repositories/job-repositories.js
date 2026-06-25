@@ -1,5 +1,5 @@
-import pool from "../../../db/pool.js";
-import { NotFoundError, InvariantError } from "../../../exceptions/index.js";
+import pool from '../../../db/pool.js';
+import { NotFoundError, InvariantError } from '../../../exceptions/index.js';
 
 const jobRepositories = {
   createJob: async ({
@@ -45,8 +45,7 @@ const jobRepositories = {
       SELECT j.id, j.title, j.job_type, j.experience_level,
              j.location_type, j.location_city, j.salary_min,
              j.salary_max, j.is_salary_visible, j.status,
-             j.created_at, c.id as company_id, c.name as company_name,
-             cat.id as category_id, cat.name as category_name
+             j.created_at, c.id as company_id, c.name as company_name
       FROM jobs j
       LEFT JOIN companies c ON j.company_id = c.id
       LEFT JOIN categories cat ON j.category_id = cat.id
@@ -86,7 +85,7 @@ const jobRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Job tidak ditemukan");
+      throw new NotFoundError('Job tidak ditemukan');
     }
 
     return result.rows[0];
@@ -187,7 +186,7 @@ const jobRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Job tidak ditemukan");
+      throw new NotFoundError('Job tidak ditemukan');
     }
 
     return result.rows[0];
@@ -200,7 +199,7 @@ const jobRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Job tidak ditemukan");
+      throw new NotFoundError('Job tidak ditemukan');
     }
   },
 
@@ -214,11 +213,11 @@ const jobRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Job tidak ditemukan");
+      throw new NotFoundError('Job tidak ditemukan');
     }
 
     if (result.rows[0].user_id !== userId) {
-      throw new InvariantError("Anda tidak berhak mengakses resource ini");
+      throw new InvariantError('Anda tidak berhak mengakses resource ini');
     }
   },
 };

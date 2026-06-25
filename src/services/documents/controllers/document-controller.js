@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import documentRepositories from '../repositories/document-repositories.js';
 import { sendResponse } from '../../../utils/response.js';
-import { InvariantError } from '../../../exceptions/index.js';
+import { InvariantError, NotFoundError } from '../../../exceptions/index.js';
 
 const documentController = {
   uploadDocument: async (req, res, next) => {
@@ -52,8 +52,7 @@ const documentController = {
 
   getAllDocuments: async (req, res, next) => {
     try {
-      const userId = req.user.id;
-      const documents = await documentRepositories.getAllDocuments(userId);
+      const documents = await documentRepositories.getAllDocuments();
 
       return sendResponse(res, {
         message: 'Dokumen berhasil didapatkan',

@@ -58,9 +58,9 @@ const companyController = {
 
       // cache miss — ambil dari DB
       const company = await companyRepositories.getCompanyById(id);
-
-      // simpan ke cache
       await cacheService.set(cacheKey, company);
+
+      res.setHeader('X-Data-Source', 'database');
 
       return sendResponse(res, {
         message: 'Company berhasil didapatkan',

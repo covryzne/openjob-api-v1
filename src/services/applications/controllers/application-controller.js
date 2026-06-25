@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import applicationRepositories from '../repositories/application-repositories.js';
 import { sendResponse } from '../../../utils/response.js';
 import cacheService from '../../../cache/cache-service.js';
+import { publishMessage } from '../../../mq/publisher.js';
 
 const applicationController = {
   createApplication: async (req, res, next) => {
@@ -21,10 +22,17 @@ const applicationController = {
       await cacheService.delete(`applications:user:${userId}`);
       await cacheService.delete(`applications:job:${job_id}`);
 
+      await publishMessage({ application_id: application.id });
+
       return sendResponse(res, {
         code: 201,
         message: 'Lamaran berhasil dikirim',
-        data: { id: application.id },
+        data: {
+          id: application.id,
+          user_id: application.user_id,
+          job_id: application.job_id,
+          status: application.status,
+        },
       });
     } catch (err) {
       return next(err);
@@ -60,6 +68,8 @@ const applicationController = {
       const application = await applicationRepositories.getApplicationById(id);
       await cacheService.set(cacheKey, application);
 
+      res.setHeader('X-Data-Source', 'database');
+
       return sendResponse(res, {
         message: 'Application berhasil didapatkan',
         data: application,
@@ -87,6 +97,8 @@ const applicationController = {
         await applicationRepositories.getApplicationsByUser(userId);
       await cacheService.set(cacheKey, applications);
 
+      res.setHeader('X-Data-Source', 'database');
+
       return sendResponse(res, {
         message: 'Applications berhasil didapatkan',
         data: { applications },
@@ -113,6 +125,8 @@ const applicationController = {
       const applications =
         await applicationRepositories.getApplicationsByJob(jobId);
       await cacheService.set(cacheKey, applications);
+
+      res.setHeader('X-Data-Source', 'database');
 
       return sendResponse(res, {
         message: 'Applications berhasil didapatkan',

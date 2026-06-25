@@ -1,5 +1,5 @@
-import pool from "../../../db/pool.js";
-import { NotFoundError } from "../../../exceptions/index.js";
+import pool from '../../../db/pool.js';
+import { NotFoundError } from '../../../exceptions/index.js';
 
 const categoryRepositories = {
   createCategory: async ({ id, name }) => {
@@ -14,9 +14,9 @@ const categoryRepositories = {
 
   getAllCategories: async () => {
     const result = await pool.query(
-      `SELECT id, name, created_at
-       FROM categories
-       ORDER BY created_at DESC`,
+      `SELECT id, name, created_at, updated_at
+     FROM categories
+     ORDER BY created_at DESC`,
     );
     return result.rows;
   },
@@ -29,7 +29,7 @@ const categoryRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Category tidak ditemukan");
+      throw new NotFoundError('Category tidak ditemukan');
     }
 
     return result.rows[0];
@@ -46,7 +46,7 @@ const categoryRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Category tidak ditemukan");
+      throw new NotFoundError('Category tidak ditemukan');
     }
 
     return result.rows[0];
@@ -59,7 +59,7 @@ const categoryRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Category tidak ditemukan");
+      throw new NotFoundError('Category tidak ditemukan');
     }
   },
 };

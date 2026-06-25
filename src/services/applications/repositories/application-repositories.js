@@ -1,5 +1,5 @@
-import pool from "../../../db/pool.js";
-import { NotFoundError, InvariantError } from "../../../exceptions/index.js";
+import pool from '../../../db/pool.js';
+import { NotFoundError, InvariantError } from '../../../exceptions/index.js';
 
 const applicationRepositories = {
   createApplication: async ({ id, userId, jobId, coverLetter }) => {
@@ -10,13 +10,13 @@ const applicationRepositories = {
     );
 
     if (existing.rows.length) {
-      throw new InvariantError("Anda sudah melamar pekerjaan ini");
+      throw new InvariantError('Anda sudah melamar pekerjaan ini');
     }
 
     const result = await pool.query(
       `INSERT INTO applications (id, user_id, job_id, cover_letter)
        VALUES ($1, $2, $3, $4)
-       RETURNING id`,
+       RETURNING id, user_id, job_id, status`,
       [id, userId, jobId, coverLetter],
     );
 
@@ -25,9 +25,9 @@ const applicationRepositories = {
 
   getAllApplications: async () => {
     const result = await pool.query(
-      `SELECT a.id, a.status, a.cover_letter, a.created_at,
+      `SELECT a.id, a.status, a.cover_letter, a.created_at, a.updated_at,
               u.id as user_id, u.name as user_name, u.email as user_email,
-              j.id as job_id, j.title as job_title,
+              j.id as job_id, j.title as job_title, j.status as job_status,
               c.id as company_id, c.name as company_name
        FROM applications a
        LEFT JOIN users u ON a.user_id = u.id
@@ -53,7 +53,7 @@ const applicationRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Application tidak ditemukan");
+      throw new NotFoundError('Application tidak ditemukan');
     }
 
     return result.rows[0];
@@ -65,9 +65,16 @@ const applicationRepositories = {
     if (!uuidRegex.test(userId)) return [];
 
     const result = await pool.query(
-      `SELECT a.id, a.user_id, a.status, a.cover_letter, a.created_at,
-            j.id as job_id, j.title as job_title,
-            c.id as company_id, c.name as company_name
+      `SELECT a.id, a.user_id, a.job_id, a.status, a.cover_letter,
+            a.created_at, a.updated_at,
+            j.title as job_title,
+            j.description as job_description,
+            j.job_type,
+            j.experience_level,
+            j.location_type,
+            j.location_city,
+            c.id as company_id,
+            c.name as company_name
      FROM applications a
      LEFT JOIN jobs j ON a.job_id = j.id
      LEFT JOIN companies c ON j.company_id = c.id
@@ -108,7 +115,7 @@ const applicationRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Application tidak ditemukan");
+      throw new NotFoundError('Application tidak ditemukan');
     }
 
     return result.rows[0];
@@ -121,7 +128,7 @@ const applicationRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Application tidak ditemukan");
+      throw new NotFoundError('Application tidak ditemukan');
     }
   },
 
@@ -132,11 +139,11 @@ const applicationRepositories = {
     );
 
     if (!result.rows.length) {
-      throw new NotFoundError("Application tidak ditemukan");
+      throw new NotFoundError('Application tidak ditemukan');
     }
 
     if (result.rows[0].user_id !== userId) {
-      throw new InvariantError("Anda tidak berhak mengakses resource ini");
+      throw new InvariantError('Anda tidak berhak mengakses resource ini');
     }
   },
 };
