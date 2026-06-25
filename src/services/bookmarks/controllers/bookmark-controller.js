@@ -1,6 +1,7 @@
-import { v4 as uuidv4 } from "uuid";
-import bookmarkRepositories from "../repositories/bookmark-repositories.js";
-import { sendResponse } from "../../../utils/response.js";
+import { v4 as uuidv4 } from 'uuid';
+import bookmarkRepositories from '../repositories/bookmark-repositories.js';
+import { sendResponse } from '../../../utils/response.js';
+import cacheService from '../../../cache/cache-service.js';
 
 const bookmarkController = {
   createBookmark: async (req, res, next) => {
@@ -15,9 +16,12 @@ const bookmarkController = {
         jobId,
       });
 
+      // invalidate cache
+      await cacheService.delete(`bookmarks:user:${userId}`);
+
       return sendResponse(res, {
         code: 201,
-        message: "Bookmark berhasil ditambahkan",
+        message: 'Bookmark berhasil ditambahkan',
         data: { id: bookmark.id },
       });
     } catch (err) {
@@ -31,7 +35,7 @@ const bookmarkController = {
       const bookmark = await bookmarkRepositories.getBookmarkById(id);
 
       return sendResponse(res, {
-        message: "Bookmark berhasil didapatkan",
+        message: 'Bookmark berhasil didapatkan',
         data: bookmark,
       });
     } catch (err) {
@@ -46,8 +50,11 @@ const bookmarkController = {
 
       await bookmarkRepositories.deleteBookmarkByUserAndJob({ userId, jobId });
 
+      // invalidate cache
+      await cacheService.delete(`bookmarks:user:${userId}`);
+
       return sendResponse(res, {
-        message: "Bookmark berhasil dihapus",
+        message: 'Bookmark berhasil dihapus',
       });
     } catch (err) {
       return next(err);
@@ -57,11 +64,23 @@ const bookmarkController = {
   getAllBookmarks: async (req, res, next) => {
     try {
       const userId = req.user.id;
+      const cacheKey = `bookmarks:user:${userId}`;
+
+      const cached = await cacheService.get(cacheKey);
+      if (cached) {
+        res.setHeader('X-Data-Source', 'cache');
+        return sendResponse(res, {
+          message: 'Bookmarks berhasil didapatkan',
+          data: { bookmarks: cached },
+        });
+      }
+
       const bookmarks =
         await bookmarkRepositories.getAllBookmarksByUser(userId);
+      await cacheService.set(cacheKey, bookmarks);
 
       return sendResponse(res, {
-        message: "Bookmarks berhasil didapatkan",
+        message: 'Bookmarks berhasil didapatkan',
         data: { bookmarks },
       });
     } catch (err) {

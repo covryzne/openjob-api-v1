@@ -1,6 +1,7 @@
-import { v4 as uuidv4 } from "uuid";
-import companyRepositories from "../repositories/company-repositories.js";
-import { sendResponse } from "../../../utils/response.js";
+import { v4 as uuidv4 } from 'uuid';
+import companyRepositories from '../repositories/company-repositories.js';
+import { sendResponse } from '../../../utils/response.js';
+import cacheService from '../../../cache/cache-service.js';
 
 const companyController = {
   createCompany: async (req, res, next) => {
@@ -20,7 +21,7 @@ const companyController = {
 
       return sendResponse(res, {
         code: 201,
-        message: "Company berhasil dibuat",
+        message: 'Company berhasil dibuat',
         data: { id: company.id },
       });
     } catch (err) {
@@ -31,9 +32,8 @@ const companyController = {
   getAllCompanies: async (req, res, next) => {
     try {
       const companies = await companyRepositories.getAllCompanies();
-
       return sendResponse(res, {
-        message: "Companies berhasil didapatkan",
+        message: 'Companies berhasil didapatkan',
         data: { companies },
       });
     } catch (err) {
@@ -44,10 +44,26 @@ const companyController = {
   getCompanyById: async (req, res, next) => {
     try {
       const { id } = req.params;
+      const cacheKey = `company:${id}`;
+
+      // cek cache dulu
+      const cached = await cacheService.get(cacheKey);
+      if (cached) {
+        res.setHeader('X-Data-Source', 'cache');
+        return sendResponse(res, {
+          message: 'Company berhasil didapatkan',
+          data: cached,
+        });
+      }
+
+      // cache miss — ambil dari DB
       const company = await companyRepositories.getCompanyById(id);
 
+      // simpan ke cache
+      await cacheService.set(cacheKey, company);
+
       return sendResponse(res, {
-        message: "Company berhasil didapatkan",
+        message: 'Company berhasil didapatkan',
         data: company,
       });
     } catch (err) {
@@ -60,7 +76,6 @@ const companyController = {
       const { id } = req.params;
       const userId = req.user.id;
 
-      // cek ownership dulu sebelum update
       await companyRepositories.verifyCompanyOwner(id, userId);
 
       const { name, location, description, website } = req.body;
@@ -71,8 +86,11 @@ const companyController = {
         website,
       });
 
+      // invalidate cache
+      await cacheService.delete(`company:${id}`);
+
       return sendResponse(res, {
-        message: "Company berhasil diperbarui",
+        message: 'Company berhasil diperbarui',
       });
     } catch (err) {
       return next(err);
@@ -84,13 +102,14 @@ const companyController = {
       const { id } = req.params;
       const userId = req.user.id;
 
-      // cek ownership dulu sebelum delete
       await companyRepositories.verifyCompanyOwner(id, userId);
-
       await companyRepositories.deleteCompany(id);
 
+      // invalidate cache
+      await cacheService.delete(`company:${id}`);
+
       return sendResponse(res, {
-        message: "Company berhasil dihapus",
+        message: 'Company berhasil dihapus',
       });
     } catch (err) {
       return next(err);
